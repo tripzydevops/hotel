@@ -215,7 +215,7 @@ async def unified_middleware(request: Request, call_next):
     origin = request.headers.get("origin", "")
     ALLOWED_ORIGINS = [
         "https://hotelplustr.com",
-        "https://pa5riyqv.eu-central.insforge.app",
+        "https://ztwkdawfdfbgusskqbns.supabase.co",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
@@ -240,8 +240,8 @@ async def unified_middleware(request: Request, call_next):
     )
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.insforge.app; "
-        "connect-src 'self' https://*.insforge.app https://*.vercel.app; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.supabase.co; "
+        "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.vercel.app; "
         "img-src 'self' data: https:; "
         "style-src 'self' 'unsafe-inline';"
     )

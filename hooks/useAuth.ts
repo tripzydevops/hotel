@@ -14,7 +14,7 @@ export function useAuth() {
   useEffect(() => {
     async function loadUser() {
       try {
-        const { data, error } = await insforge.auth.getCurrentUser() as any;
+        const { data, error } = await insforge.auth.getUser() as any;
         if (error) throw error;
         // The SDK returns { data: { user }, error } or just data.
         const currentUser = data?.user || data;

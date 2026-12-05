@@ -47,7 +47,7 @@ export default function LoginPage() {
       });
 
       if (result.error) {
-        const errorMsg = typeof result.error === 'string' ? result.error : (result.error as any).message || "Auth failed";
+        const errorMsg = (result.error as any)?.message || String(result.error) || "Auth failed";
         
         if (errorMsg.includes("pending administrator approval") || errorMsg.includes("403")) {
           setIsPendingApproval(true);
@@ -111,8 +111,12 @@ export default function LoginPage() {
           // server with InsForge and issues an HttpOnly `hp_sess` cookie on the
           // app domain so the middleware can perform server-side auth checks.
           try {
-            const accessToken = (result as any).data?.accessToken;
-            const uid = (result as any).data?.user?.id;
+            const accessToken =
+              (result as any).data?.session?.access_token ||
+              (result as any).data?.accessToken;
+            const uid =
+              (result as any).data?.user?.id ||
+              (result as any).data?.session?.user?.id;
             console.log("[Login] accessToken present:", !!accessToken, "| uid:", uid, "| email:", email);
             if (accessToken) {
               const sessRes = await fetch("/api/auth/session", {
@@ -163,9 +167,10 @@ export default function LoginPage() {
     const otp = formData.get("otp") as string;
 
     try {
-      const result = await insforge.auth.verifyEmail({ 
-        email: emailForVerification, 
-        otp: otp
+      const result = await insforge.auth.verifyOtp({
+        email: emailForVerification,
+        token: otp,
+        type: "signup",
       });
       
       setDebugInfo({
@@ -175,7 +180,7 @@ export default function LoginPage() {
       });
 
       if (result.error) {
-        setError(typeof result.error === 'string' ? result.error : (result.error as any).message || "Verification failed");
+        setError((result.error as any)?.message || String(result.error) || "Verification failed");
         setIsLoading(false);
       } else {
         router.push("/dashboard");
@@ -190,11 +195,12 @@ export default function LoginPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const result = await insforge.auth.resendVerificationEmail({ 
-        email: emailForVerification 
+      const result = await insforge.auth.resend({
+        type: "signup",
+        email: emailForVerification,
       });
       if (result.error) {
-        setError(typeof result.error === 'string' ? result.error : (result.error as any).message || "Failed to resend code");
+        setError((result.error as any)?.message || String(result.error) || "Failed to resend code");
       } else {
         setError(null);
       }

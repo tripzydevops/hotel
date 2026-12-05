@@ -104,7 +104,7 @@ export default function DiscoveryShard({ hotelId }: { hotelId: string }) {
     try {
       // 1. Get current user
       const { insforge } = await import("@/lib/insforge");
-      const { data: { user } } = await insforge.auth.getCurrentUser();
+      const { data: { user } } = await insforge.auth.getUser();
 
       if (!user?.id) throw new Error("No user session");
 

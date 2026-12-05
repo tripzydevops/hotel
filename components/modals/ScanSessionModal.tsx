@@ -137,26 +137,29 @@ export default function ScanSessionModal({
     const setupRealtime = async () => {
       try {
         // EXPLANATION: Real-time transition
-        // Replaced 3s polling with WebSocket subscriptions.
-        // This reduces server load and provides sub-second updates for the Agent Mesh.
-        
-        if (!insforge.realtime.isConnected) {
-          await insforge.realtime.connect();
+        const sChan = insforge
+          .channel(sessionChannel)
+          .on(
+            "postgres_changes",
+            { event: "UPDATE", schema: "public", table: "scan_sessions", filter: `id=eq.${session.id}` },
+            (payload: any) => handleSessionUpdate(payload.new ?? payload)
+          )
+          .subscribe();
+
+        const lChan = insforge
+          .channel(logChannel)
+          .on(
+            "postgres_changes",
+            { event: "INSERT", schema: "public", table: "query_logs", filter: `session_id=eq.${session.id}` },
+            (payload: any) => handleNewLog(payload.new ?? payload)
+          )
+          .subscribe();
+
+        if (!isSubscribed) {
+          insforge.removeChannel(sChan);
+          insforge.removeChannel(lChan);
+          return;
         }
-
-        // Subscribe to state updates (reasoning_trace, status)
-        await insforge.realtime.subscribe(sessionChannel);
-        
-        // Subscribe to new price logs for this session
-        await insforge.realtime.subscribe(logChannel);
-
-        if (!isSubscribed) return;
-
-        // Handle Session Updates
-        insforge.realtime.on('UPDATE_session', handleSessionUpdate);
-
-        // Handle New Logs
-        insforge.realtime.on('INSERT_log', handleNewLog);
 
         // Initial fetch
         const [sessionData, logsData] = await Promise.all([
@@ -179,10 +182,11 @@ export default function ScanSessionModal({
 
     return () => {
       isSubscribed = false;
-      insforge.realtime.unsubscribe(sessionChannel);
-      insforge.realtime.unsubscribe(logChannel);
-      insforge.realtime.off('UPDATE_session', handleSessionUpdate);
-      insforge.realtime.off('INSERT_log', handleNewLog);
+      insforge.getChannels().forEach((ch) => {
+        if (ch.topic.includes(sessionChannel) || ch.topic.includes(logChannel)) {
+          insforge.removeChannel(ch);
+        }
+      });
     };
   }, [isOpen, session]);
 

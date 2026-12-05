@@ -16,8 +16,10 @@ from backend.utils.logger import get_logger
 # Module-level logger replaces raw print() for structured output
 logger = get_logger(__name__)
 
-# InsForge backend URL for direct REST API calls
-INSFORGE_URL = os.getenv("NEXT_PUBLIC_INSFORGE_URL") or os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+# Native Supabase backend URL & anon key for direct REST auth verification
+SUPABASE_URL = (os.getenv("NEXT_PUBLIC_SUPABASE_URL") or os.getenv("SUPABASE_URL") or os.getenv("NEXT_PUBLIC_INSFORGE_URL") or "").rstrip("/")
+SUPABASE_ANON_KEY = os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY") or os.getenv("SUPABASE_ANON_KEY") or ""
+INSFORGE_URL = SUPABASE_URL  # Backward-compatible alias
 
 ADMIN_EMAILS = {
     "admin@hotel.plus",
@@ -47,36 +49,38 @@ async def _verify_token_via_insforge(token: str) -> dict:
     Returns a SimpleNamespace with .id, .email, .role attributes (duck-typed
     to match what the legacy client's UserResponse.user would have provided).
     """
-    url = f"{INSFORGE_URL}/api/auth/sessions/current"
+    url = f"{SUPABASE_URL}/auth/v1/user"
     headers = {
+        "apikey": SUPABASE_ANON_KEY,
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
 
     data = None
     try:
-        # Direct Session Verification via REST API.
-        async with httpx.AsyncClient(timeout=15.0, verify=False) as client:
+        # Direct Session Verification via native Supabase GoTrue /auth/v1/user
+        async with httpx.AsyncClient(timeout=15.0) as client:
             resp = await client.get(url, headers=headers)
 
         if resp.status_code == 200 and resp.text.strip():
             try:
                 data = resp.json()
             except Exception:
-                logger.error(f"InsForge auth returned non-JSON: {resp.text[:200]}")
+                logger.error(f"Supabase auth returned non-JSON: {resp.text[:200]}")
         else:
             token_preview = (
                 f"{token[:6]}...{token[-4:]}" if len(token) > 20 else "short_token"
             )
             logger.warning(
-                f"InsForge auth sessions endpoint returned status {resp.status_code} or empty response | Token: {token_preview}"
+                f"Supabase auth /auth/v1/user returned status {resp.status_code} | Token: {token_preview}"
             )
     except Exception as api_err:
-        logger.warning(f"InsForge auth sessions endpoint call failed: {api_err}. Falling back to JWT decoding.")
+        logger.warning(f"Supabase auth verification call failed: {api_err}. Falling back to JWT decoding.")
 
     user_data = None
     if data and isinstance(data, dict):
-        user_data = data.get("user")
+        # Supabase /auth/v1/user returns the user object directly (or nested under "user")
+        user_data = data.get("user") if "user" in data else (data if data.get("id") else None)
 
     if not user_data:
         # Fallback: Manually decode JWT payload safely

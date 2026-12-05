@@ -1,17 +1,12 @@
-import { createClient } from '@insforge/sdk';
+import { createClient } from '@supabase/supabase-js';
 
-const getBaseUrl = () => {
-  if (typeof window !== 'undefined') {
-    // Client-side same-origin proxy to prevent CSRF and SameSite cookie blocks
-    return window.location.origin;
-  }
-  // Server-side direct endpoint mapping
-  return process.env.NEXT_PUBLIC_SUPABASE_URL as string;
-};
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string;
 
-export const insforge = createClient({
-  // Use same-origin proxy on the client side to avoid CSRF and CORS errors.
-  // Custom FastAPI calls still go through Vercel via lib/api.ts ApiClient.
-  baseUrl: getBaseUrl(),
-  anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string,
-});
+export const supabase = createClient(
+  supabaseUrl || 'https://MISSING_URL.supabase.co',
+  supabaseAnonKey || 'MISSING_KEY'
+);
+
+// Backward-compatible alias for existing imports across the app
+export const insforge = supabase;

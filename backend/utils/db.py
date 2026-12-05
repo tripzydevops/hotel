@@ -5,9 +5,6 @@ from typing import Any, Optional
 
 from dotenv import load_dotenv
 from fastapi import Depends
-from yarl import URL  # Required for PostgREST base_url joinpath compatibility
-
-from postgrest._sync.request_builder import SyncRequestBuilder
 from supabase import Client, ClientOptions, create_client
 
 # Re-export for type hinting across the app
@@ -41,15 +38,15 @@ def _create_fresh_client(
     jwt: Optional[str] = None, admin: bool = False
 ) -> Optional[Client]:
     """
-    Internal: creates a new InsForge client instance with retry logic.
+    Internal: creates a new native Supabase client instance.
     Called by get_insforge_db(); do not call directly.
     """
-    url = os.getenv("NEXT_PUBLIC_INSFORGE_URL") or os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+    url = os.getenv("NEXT_PUBLIC_SUPABASE_URL") or os.getenv("SUPABASE_URL") or os.getenv("NEXT_PUBLIC_INSFORGE_URL")
     key = (
-        os.getenv("INSFORGE_SERVICE_ROLE_KEY")
-        or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        or os.getenv("INSFORGE_SERVICE_ROLE_KEY")
         if admin
-        else (os.getenv("NEXT_PUBLIC_INSFORGE_ANON_KEY") or os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY"))
+        else (os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY") or os.getenv("NEXT_PUBLIC_INSFORGE_ANON_KEY"))
     )
 
     if not url or not key:
@@ -58,31 +55,13 @@ def _create_fresh_client(
     options = ClientOptions().replace(auto_refresh_token=False, persist_session=False)
 
     try:
-        insforge = create_client(url, key, options=options)
-        insforge.is_admin = admin  # Tag for diagnostic tracking
+        client = create_client(url, key, options=options)
+        client.is_admin = admin  # Tag for diagnostic tracking
 
         if jwt:
-            insforge.postgrest.auth(jwt)
+            client.postgrest.auth(jwt)
 
-        # Configure base URL for database operations (InsForge compatibility override)
-        # On InsForge: tables are at /api/database/records and RPCs at /api/database/rpc
-        clean_base = url.rstrip("/")
-        insforge.postgrest.base_url = URL(f"{clean_base}/api/database")
-
-        def _insforge_from(table: str) -> SyncRequestBuilder:
-            return SyncRequestBuilder(
-                insforge.postgrest.session,
-                insforge.postgrest.base_url.joinpath("records", table),
-                insforge.postgrest.headers,
-                insforge.postgrest.basic_auth,
-            )
-
-        insforge.postgrest.from_ = _insforge_from
-        insforge.postgrest.table = _insforge_from
-        insforge.from_ = _insforge_from
-        insforge.table = _insforge_from
-
-        return insforge
+        return client
     except Exception as e:
         logger.critical(
             "CRITICAL_DB_INIT_FAILED: %s",
@@ -95,20 +74,17 @@ def get_insforge_db(
     jwt: Optional[str] = None, admin: bool = False
 ) -> Optional[Client]:
     """
-    Returns a configured InsForge client.
+    Returns a configured native Supabase client.
 
     Singleton Pattern:
       - admin=True  → reuses a cached admin client (bypasses RLS)
-      - admin=False  → reuses a cached anon client
-      - jwt provided → always creates a fresh user-scoped client (honors RLS)
+      - admin=False → reuses a cached anon client
+      - jwt provided → creates a fresh user-scoped client (honors RLS)
     """
     global _admin_client, _anon_client
 
-    # Bypassing RLS due to signature verification issues on InsForge.
-    # We return the admin client instead of user-scoped RLS client.
-    # Multi-tenant security is enforced at the application/service layer.
     if jwt:
-        return _create_fresh_client(admin=True)
+        return _create_fresh_client(jwt=jwt, admin=False)
 
     # Reuse singleton for admin role
     if admin:

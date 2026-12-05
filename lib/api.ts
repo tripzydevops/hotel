@@ -66,26 +66,17 @@ class ApiClient {
       }
 
       // 2. Session Lock (Single Inflight Promise)
-      // If a check is already underway, await the same promise.
       if (!this.inflightSessionPromise || forceRefresh) {
-        // Use refreshSession() as it correctly triggers background token refresh
-        this.inflightSessionPromise = this.insforgeInstance.auth.refreshSession()
-          .finally(() => {
-            this.inflightSessionPromise = null;
-          });
-      }
-      
-      const { data } = await this.inflightSessionPromise;
-      
-      // Prefer token from the refreshSession result
-      if (data?.accessToken) {
-        return data.accessToken;
+        const call = forceRefresh
+          ? this.insforgeInstance.auth.refreshSession()
+          : this.insforgeInstance.auth.getSession();
+        this.inflightSessionPromise = call.finally(() => {
+          this.inflightSessionPromise = null;
+        });
       }
 
-      // 3. Fallback: Check headers directly if session result is valid
-      const headers = this.insforgeInstance.getHttpClient().getHeaders();
-      const authHeader = (headers as any)["Authorization"];
-      return authHeader ? authHeader.replace("Bearer ", "") : null;
+      const { data } = await this.inflightSessionPromise;
+      return data?.session?.access_token ?? data?.accessToken ?? null;
     } catch (e) {
       console.error("[ApiClient] Unexpected error getting token:", e);
       return null;

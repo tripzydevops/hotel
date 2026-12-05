@@ -30,10 +30,8 @@ export function useAnalysisStream(userId: string | undefined, roomType: string =
         setNarrative('');
 
         const { insforge } = await import('@/lib/insforge');
-        // Wait for session initialization (Modern 1.2.0 Pattern)
-        await insforge.auth.getCurrentUser();
-        const headers = insforge.getHttpClient().getHeaders();
-        const token = (headers as any)["Authorization"]?.replace("Bearer ", "");
+        const { data: { session } } = await insforge.auth.getSession();
+        const token = session?.access_token;
 
         let queryParams = `room_type=${roomType}`;
         if (token) {

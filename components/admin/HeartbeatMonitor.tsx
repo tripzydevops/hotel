@@ -55,16 +55,18 @@ const HeartbeatMonitor = () => {
       }, 500);
     };
 
-    // Connect and subscribe using the correct SDK methods
-    insforge.realtime.connect().then(() => {
-      insforge.realtime.on(channelName, handleEvent);
-      insforge.realtime.subscribe(channelName);
-    });
+    const channel = insforge
+      .channel(channelName)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "market_heartbeat_logs" },
+        handleEvent
+      )
+      .subscribe();
 
     return () => {
       clearTimeout(debounceTimer);
-      insforge.realtime.off(channelName, handleEvent);
-      insforge.realtime.unsubscribe(channelName);
+      insforge.removeChannel(channel);
     };
   }, [queryClient]);
 
