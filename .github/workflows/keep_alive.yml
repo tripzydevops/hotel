@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Ping InsForge Backend Health
         env:
-          INSFORGE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://pa5riyqv.eu-central.insforge.app' }}
+          INSFORGE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://ztwkdawfdfbgusskqbns.supabase.co' }}
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || 'ik_4697b4a8df7380fb98a348d2d8c6d163' }}
         run: |
           echo "Pinging InsForge Keep-Alive: ${INSFORGE_URL}"

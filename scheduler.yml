@@ -40,8 +40,8 @@ jobs:
       - name: Run Scheduler Script
         env:
           # EXPLANATION: Full environment for self-sufficient scan execution.
-          # InsForge Regional Migration: 2026-03-28
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://pa5riyqv.eu-central.insforge.app' }}
+          # Native Supabase (hotel-price-sentinel)
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://ztwkdawfdfbgusskqbns.supabase.co' }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
