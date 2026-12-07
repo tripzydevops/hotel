@@ -21,10 +21,10 @@ def test_cors_whitelisted_origins():
     assert response.headers.get("access-control-allow-credentials") == "true"
     
     # 2. Test whitelisted staging origin
-    headers = {"Origin": "https://pa5riyqv.eu-central.insforge.app"}
+    headers = {"Origin": "https://ztwkdawfdfbgusskqbns.supabase.co"}
     response = client.get("/api/health", headers=headers)
     assert response.status_code == 200
-    assert response.headers.get("access-control-allow-origin") == "https://pa5riyqv.eu-central.insforge.app"
+    assert response.headers.get("access-control-allow-origin") == "https://ztwkdawfdfbgusskqbns.supabase.co"
     assert response.headers.get("access-control-allow-credentials") == "true"
     
     # 3. Test non-whitelisted/malicious origin
