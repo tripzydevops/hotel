@@ -6,7 +6,7 @@
  * Sets the foundational structure for all route groups.
  */
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Inter } from "next/font/google";
+import { Montserrat, Inter, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
@@ -26,6 +26,12 @@ const montserrat = Montserrat({
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["600", "700"],
 });
 
 /* ===== MOBILE VIEWPORT CONFIGURATION (Next.js 15) ===== */
@@ -102,7 +108,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${montserrat.variable} ${inter.variable} antialiased`} suppressHydrationWarning>
+      <body className={`${montserrat.variable} ${inter.variable} ${cormorant.variable} antialiased`} suppressHydrationWarning>
         {/* Inject JSON-LD to make the site fully understandable to AI Search indexers */}
         <script
           type="application/ld+json"

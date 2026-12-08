@@ -13,6 +13,7 @@ import { useDashboard } from "@/hooks/useDashboard";
 import { useAuth } from "@/hooks/useAuth";
 import ModalLoading from "@/components/ui/ModalLoading";
 import CopilotPanel from "@/components/layout/CopilotPanel";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { useCopilot } from "@/hooks/useCopilot";
 
 // Modals
@@ -404,6 +405,9 @@ export default function DashboardLayout({
         onSendMessage={copilot.sendMessage}
         onClear={copilot.clearHistory}
       />
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   );
 }

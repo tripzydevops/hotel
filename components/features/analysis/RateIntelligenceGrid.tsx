@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import {
   ArrowDown,
@@ -158,25 +159,139 @@ export default function RateIntelligenceGrid({
     (a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime(),
   );
 
+  const [onlyWithData, setOnlyWithData] = useState(false);
+  const datesWithData = sortedData.filter(
+    (d) => (d.price && d.price > 0) || (d.competitors && d.competitors.some((c) => c.price > 0)),
+  );
+  const visibleData = onlyWithData && datesWithData.length > 0 ? datesWithData : sortedData;
+
+  const defaultMobileDate =
+    (datesWithData.length > 0 ? datesWithData[datesWithData.length - 1].date : sortedData[0]?.date) || "";
+  const [selectedMobileDate, setSelectedMobileDate] = useState<string>(defaultMobileDate);
+  const activeMobileRow =
+    visibleData.find((d) => d.date === selectedMobileDate) ||
+    datesWithData[datesWithData.length - 1] ||
+    visibleData[0];
+
   return (
-    <div data-testid="rate-intelligence-grid" className="glass-card p-3 sm:p-6 overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
+    <div data-testid="rate-intelligence-grid" className="glass-card p-4 sm:p-6 overflow-hidden tabular-nums-strict">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6">
         <div>
-          <h2 className="text-lg font-black text-[var(--text-primary)] mb-1">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mb-1">
             {t("rateIntelligence.title")}
           </h2>
-          <p className="text-xs text-[var(--text-muted)] font-medium">
+          <p className="text-xs text-[var(--text-secondary)] font-medium">
             {t("rateIntelligence.subtitle")}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="px-3 py-1.5 rounded-lg bg-[var(--glass-bg-accent)] border border-[var(--glass-border-accent)] text-[var(--soft-gold)] text-xs font-black uppercase tracking-wider">
-            {t("rateIntelligence.daysCount", { count: sortedData.length })}
+        <div className="flex flex-wrap items-center gap-2">
+          {datesWithData.length > 0 && datesWithData.length < sortedData.length && (
+            <button
+              type="button"
+              onClick={() => setOnlyWithData((v) => !v)}
+              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                onlyWithData
+                  ? "bg-[var(--soft-gold)] text-[var(--deep-ocean)] border-[var(--soft-gold)]"
+                  : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              Sadece verisi olan günler ({datesWithData.length})
+            </button>
+          )}
+          <div className="px-3 py-1.5 rounded-lg bg-[var(--glass-bg-accent)] border border-[var(--glass-border)] text-[var(--soft-gold)] text-xs font-bold uppercase tracking-wider">
+            {t("rateIntelligence.daysCount", { count: visibleData.length })}
           </div>
         </div>
       </div>
 
-      <div className="overflow-x-auto relative rounded-xl border border-[var(--glass-border)]">
+      {/* Mobile Luxury Card View (< 768px) */}
+      {activeMobileRow && (
+        <div className="md:hidden space-y-3 pb-20">
+          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {(datesWithData.length > 0 ? datesWithData : sortedData).map((d) => {
+              const dt = parseLocalDate(d.date);
+              const label = dt.toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+              const active = d.date === activeMobileRow.date;
+              return (
+                <button
+                  key={d.date}
+                  type="button"
+                  onClick={() => setSelectedMobileDate(d.date)}
+                  className={`shrink-0 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-[var(--soft-gold)] text-[var(--deep-ocean)] border-[var(--soft-gold)]"
+                      : "bg-[var(--deep-ocean-card)] text-[var(--text-secondary)] border-[var(--glass-border)]"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Pinned Target Hotel Card */}
+          <div className="rounded-xl p-4 border border-[var(--soft-gold)]/55 bg-[var(--soft-gold-glow)]">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="px-2 py-0.5 rounded-full bg-[var(--soft-gold)] text-[var(--deep-ocean)] text-[10px] font-bold uppercase tracking-wider">
+                {t("common.you")}
+              </span>
+              <span className="text-[11px] text-[var(--text-secondary)]">{activeMobileRow.date}</span>
+            </div>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{hotelName}</div>
+            <div className="mt-2 flex items-baseline justify-between">
+              <span className="text-2xl font-bold text-[var(--text-primary)]">
+                {activeMobileRow.price > 0 ? `${symbol}${Math.round(activeMobileRow.price).toLocaleString("tr-TR")}` : "—"}
+              </span>
+              {activeMobileRow.comp_avg > 0 && activeMobileRow.price > 0 && (
+                <span className="text-xs font-semibold text-[var(--soft-gold)]">
+                  Ort. {symbol}{Math.round(activeMobileRow.comp_avg).toLocaleString("tr-TR")}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Stacked Competitor Cards */}
+          <div className="space-y-2.5">
+            {effectiveCompetitors.map((comp) => {
+              const found = activeMobileRow.competitors?.find((c) => c.name === comp.name);
+              const price = found?.price || 0;
+              const diffPct =
+                price > 0 && activeMobileRow.price > 0
+                  ? Math.round(((price - activeMobileRow.price) / activeMobileRow.price) * 100)
+                  : null;
+              return (
+                <div
+                  key={comp.id}
+                  className="rounded-xl p-3.5 border border-[var(--glass-border)] bg-[var(--deep-ocean-card)] flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-[var(--text-primary)] truncate">{comp.name}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">Rakip otel</div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-base font-bold text-[var(--text-primary)]">
+                      {price > 0 ? `${symbol}${Math.round(price).toLocaleString("tr-TR")}` : "—"}
+                    </div>
+                    {diffPct !== null && (
+                      <span
+                        className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                          diffPct >= 0
+                            ? "bg-[var(--optimal-green-soft)] text-[var(--optimal-green)]"
+                            : "bg-[var(--alert-red-soft)] text-[var(--alert-red)]"
+                        }`}
+                      >
+                        {diffPct >= 0 ? `+` : ""}%{diffPct}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="hidden md:block overflow-x-auto relative rounded-xl border border-[var(--glass-border)]">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr>

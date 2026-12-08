@@ -3,45 +3,46 @@
 @tailwind utilities;
 
 :root {
-  /* ===== SIGNATURE DEEP OCEAN & GOLD (DARK) ===== */
-  --deep-ocean: #0B1F3B;
-  --deep-ocean-lighter: #15294A;
-  --deep-ocean-accent: rgba(21, 41, 74, 0.8);
-  
-  --soft-gold: #D4AF37;
-  --soft-gold-dim: #B49020;
-  --soft-gold-bright: #F4CF62;
-  --soft-gold-glow: rgba(212, 175, 55, 0.2);
+  /* ===== LUXURY HOSPITALITY EDITORIAL (DARK) ===== */
+  --deep-ocean: #0E0E11;
+  --deep-ocean-lighter: #16161B;
+  --deep-ocean-accent: rgba(200, 169, 106, 0.08);
 
-  --optimal-green: #10B981;
-  --optimal-green-soft: rgba(16, 185, 129, 0.15);
-  --alert-red: #EF4444;
-  --alert-red-soft: rgba(239, 68, 68, 0.15);
+  --soft-gold: #C8A96A;
+  --soft-gold-dim: #A6884E;
+  --soft-gold-bright: #E2C890;
+  --soft-gold-glow: rgba(200, 169, 106, 0.14);
 
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --text-muted-foreground: rgba(255, 255, 255, 0.7);
+  --optimal-green: #86BB98;
+  --optimal-green-soft: rgba(134, 187, 152, 0.14);
+  --alert-red: #E08D7E;
+  --alert-red-soft: rgba(224, 141, 126, 0.14);
+
+  --text-primary: #F5F2EB;
+  --text-secondary: #B8B2A6;
+  --text-muted: #847E73;
+  --text-muted-foreground: rgba(245, 242, 235, 0.72);
 
   /* ===== OVERLAYS & BADGES (DARK) ===== */
-  --overlay-bg: rgba(0, 0, 0, 0.4);
-  --overlay-border: rgba(255, 255, 255, 0.1);
-  --overlay-text: #FFFFFF;
-  --bg-subtle: rgba(255, 255, 255, 0.05);
-  --deep-ocean-card: #0F1F39;
+  --overlay-bg: rgba(14, 14, 17, 0.72);
+  --overlay-border: rgba(200, 169, 106, 0.22);
+  --overlay-text: #F5F2EB;
+  --bg-subtle: rgba(245, 242, 235, 0.04);
+  --deep-ocean-card: #16161B;
 
-  /* ===== GLASSMOPHISM & DEPTH (DARK) ===== */
-  --glass-bg: rgba(21, 41, 74, 0.95);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-bg-accent: rgba(255, 255, 255, 0.05);
-  --glass-blur: 20px;
-  --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.5);
-  --bg-accent: #112240;
-  
-  --card-tint: rgba(212, 175, 55, 0.03);
+  /* ===== GLASSMORPHISM & DEPTH (DARK) ===== */
+  --glass-bg: rgba(22, 22, 27, 0.92);
+  --glass-border: rgba(200, 169, 106, 0.22);
+  --glass-bg-accent: rgba(200, 169, 106, 0.06);
+  --glass-blur: 18px;
+  --glass-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55);
+  --bg-accent: #1C1C22;
+
+  --card-tint: rgba(200, 169, 106, 0.04);
 
   --font-montserrat: "Montserrat", sans-serif;
   --font-inter: "Inter", sans-serif;
+  --font-editorial: var(--font-cormorant), Georgia, serif;
 }
 
 :root.light {
@@ -233,4 +234,23 @@ h1, h2, h3, h4, h5, h6 {
   outline: 2px solid var(--soft-gold) !important;
   outline-offset: 2px !important;
   box-shadow: 0 0 0 4px var(--soft-gold-glow) !important;
+}
+
+/* ===== LUXURY EDITORIAL UTILITIES & DARK AUTOFILL ===== */
+.font-editorial {
+  font-family: var(--font-editorial, var(--font-cormorant), Georgia, serif);
+  letter-spacing: -0.01em;
+}
+
+.tabular-nums-strict {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep browser-autofilled inputs sleek dark charcoal instead of harsh white */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0px 1000px var(--deep-ocean-card) inset;
+  transition: background-color 5000s ease-in-out 0s;
 }
