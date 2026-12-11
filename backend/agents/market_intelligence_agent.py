@@ -54,6 +54,8 @@ class MarketIntelligenceAgent:
             )
             intelligence = await self.run_analysis(analysis_payload)
 
+            now_utc = datetime.now(timezone.utc)
+            now_iso = now_utc.isoformat()
             report_title = f"System Market Briefing - {datetime.now().strftime('%Y-%m-%d %H:%M')}"
             hotel_ids = [str(r.get("hotel_id")) for r in analysis_payload if r.get("hotel_id")]
 
@@ -63,8 +65,11 @@ class MarketIntelligenceAgent:
                     "title": report_title,
                     "report_type": "briefing",
                     "hotel_ids": hotel_ids,
+                    "period_months": 1,
+                    "period_start": now_iso,
+                    "period_end": now_iso,
                     "report_data": intelligence,
-                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "created_at": now_iso,
                 }
             ).execute()
 

@@ -28,11 +28,17 @@ async def handle_dataforseo_webhook(
         payload = await get_webhook_payload(request)
         logger.info(f"Received DataForSEO Webhook: {payload}")
 
-        # DataForSEO format: result[0].id or similar depending on the specific hook
-        # Usually it reflects the posted task structure
+        # DataForSEO v3 postback format: {"tasks": [{"id": "...", "result": [...]}]}
+        # Also support legacy/direct formats: {"id": "..."} or {"results": [{"id": "..."}]}
         task_id = payload.get("id")
+        if not task_id and payload.get("tasks"):
+            tasks_list = payload["tasks"]
+            if isinstance(tasks_list, list) and tasks_list and isinstance(tasks_list[0], dict):
+                task_id = tasks_list[0].get("id")
         if not task_id and payload.get("results"):
-            task_id = payload["results"][0].get("id")
+            results_list = payload["results"]
+            if isinstance(results_list, list) and results_list and isinstance(results_list[0], dict):
+                task_id = results_list[0].get("id")
 
         if not task_id:
             logger.warning("Webhook received with no task ID")
