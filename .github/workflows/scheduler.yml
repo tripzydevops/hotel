@@ -48,7 +48,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
           DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN || 'successofmentors@gmail.com' }}
           DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD || 'd276748f9354ec68' }}
-          DATAFORSEO_POSTBACK_URL: ${{ secrets.DATAFORSEO_POSTBACK_URL || 'https://hotelplustr.com/api/v1/webhooks/dataforseo' }}
+          DATAFORSEO_POSTBACK_URL: ${{ secrets.DATAFORSEO_POSTBACK_URL || 'https://www.hotelplustr.com/api/v1/webhooks/dataforseo' }}
           # [NEW] Backup keys for high-volume rotation
           SERPAPI_API_KEY_2: ${{ secrets.SERPAPI_API_KEY_2 }}
           SERPAPI_API_KEY_3: ${{ secrets.SERPAPI_API_KEY_3 }}
